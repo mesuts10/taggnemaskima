@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sürpriz</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #4d0d2c, #12030b 78%);
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .box-card, .ask-card, .final-card {
+      width: min(440px, 100%);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 28px;
+      padding: 36px 24px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      position: relative;
+      z-index: 20;
+    }
+
+    .gift {
+      font-size: 86px;
+      display: inline-block;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s ease;
+      animation: idleBounce 1.4s infinite ease-in-out;
+    }
+    .gift:hover { transform: scale(1.08); }
+    .gift.pop { animation: giftPop 0.35s ease; }
+
+    @keyframes idleBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(-4deg); }
+    }
+    @keyframes giftPop {
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.24) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .counter {
+      margin-top: 12px;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: #ffb8d4;
+      text-transform: uppercase;
+    }
+    h1, h2 { font-size: 26px; margin-top: 10px; line-height: 1.3; }
+    p { margin-top: 10px; color: #ffdbe9; line-height: 1.5; }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 24px;
+      flex-wrap: wrap;
+      position: relative;
+      min-height: 54px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    button:hover { transform: scale(1.05); }
+
+    .btn-primary { background: linear-gradient(135deg, #ff2a78, #ff7aa2); }
+    .btn-yes { background: linear-gradient(135deg, #ff2a78, #ff6b9d); }
+    .btn-no { background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.35); }
+
+    .hidden { display: none; }
+
+    .rain-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .rain-line {
+      position: absolute;
+      left: 50%;
+      top: -12vh;
+      transform: translateX(-50%);
+      width: 100vw;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(22px, 5.2vw, 54px);
+      letter-spacing: 0.06em;
+      color: #ff9bc2;
+      text-shadow: 0 0 24px rgba(255, 42, 120, 0.9);
+      white-space: nowrap;
+      animation: fallDown 3.6s cubic-bezier(0.22, 0.7, 0.36, 1) forwards;
+    }
+
+    @keyframes fallDown {
+      0% { top: -12vh; opacity: 0; transform: translateX(-50%) scale(0.92); }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { top: 112vh; opacity: 0; transform: translateX(-50%) scale(1.05); }
+    }
+
+    .warning {
+      margin-top: 14px;
+      min-height: 24px;
+      color: #ff8fb8;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .shake { animation: shakeCard 0.35s ease; }
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .final-text {
+      font-size: 28px;
+      color: #ff9bc2;
+      line-height: 1.4;
+      text-shadow: 0 0 20px rgba(255, 77, 141, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div class="rain-layer" id="rainLayer" aria-hidden="true"></div>
+
+  <section class="box-card" id="boxStage">
+    <div class="gift" id="gift" role="button" tabindex="0" aria-label="Kutuyu aç">🎁</div>
+    <div class="counter" id="counter">Tıklama: 0 / 4</div>
+    <h1 id="boxTitle">Kutuyu açmaya başla</h1>
+    <p id="boxSub">İçindekinin çıkması için kutuya 4 kez tıkla.</p>
+    <div class="btn-row">
+      <button class="btn-primary" id="boxBtn" type="button">Kutuya Tıkla</button>
+    </div>
+  </section>
+
+  <section class="ask-card hidden" id="askStage">
+    <div style="font-size: 54px;">💗</div>
+    <h2>sende mesutu seviyor musun</h2>
+    <div class="btn-row" id="askButtons">
+      <button class="btn-yes" id="yesBtn" type="button">Evet</button>
+      <button class="btn-no" id="noBtn" type="button">Hayır</button>
+    </div>
+    <div class="warning" id="warning"></div>
+  </section>
+
+  <section class="final-card hidden" id="finalStage">
+    <div style="font-size: 62px;">💞</div>
+    <p class="final-text">tabii ki seviyorsun iloveyou tagnembabe</p>
+  </section>
+
+  <script>
+    const TOTAL_CLICKS = 4;
+    const RAIN_COUNT = 10;
+
+    let clicks = 0;
+    const gift = document.getElementById("gift");
+    const boxBtn = document.getElementById("boxBtn");
+    const counter = document.getElementById("counter");
+    const boxTitle = document.getElementById("boxTitle");
+    const boxSub = document.getElementById("boxSub");
+    const boxStage = document.getElementById("boxStage");
+    const rainLayer = document.getElementById("rainLayer");
+    const askStage = document.getElementById("askStage");
+    const finalStage = document.getElementById("finalStage");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const warning = document.getElementById("warning");
+
+    const hints = [
+      "Güzel, bir katman açıldı...",
+      "Az kaldı, kurdele gevşedi!",
+      "Son bir tık daha!",
+      "Açılıyor..."
+    ];
+
+    function handleBoxClick() {
+      if (clicks >= TOTAL_CLICKS) return;
+      clicks += 1;
+
+      gift.classList.remove("pop");
+      void gift.offsetWidth;
+      gift.classList.add("pop");
+
+      counter.textContent = `Tıklama: ${clicks} / ${TOTAL_CLICKS}`;
+      boxTitle.textContent = hints[clicks - 1];
+      boxSub.textContent = clicks < TOTAL_CLICKS ? "Devam et, kutu açılıyor." : "Hazır ol!";
+
+      if (clicks === TOTAL_CLICKS) {
+        boxBtn.disabled = true;
+        setTimeout(startRain, 350);
+      }
+    }
+
+    gift.addEventListener("click", handleBoxClick);
+    boxBtn.addEventListener("click", handleBoxClick);
+
+    function startRain() {
+      boxStage.classList.add("hidden");
+      rainLayer.innerHTML = "";
+
+      for (let i = 0; i < RAIN_COUNT; i++) {
+        const line = document.createElement("div");
+        line.className = "rain-line";
+        line.textContent = "MESUT SENİ ÇOK SEVİYOR";
+        line.style.animationDelay = `${i * 0.28}s`;
+        line.style.animationDuration = "3.4s";
+        rainLayer.appendChild(line);
+      }
+
+      const totalDurationMs = (RAIN_COUNT - 1) * 280 + 3400 + 250;
+      setTimeout(() => {
+        askStage.classList.remove("hidden");
+      }, totalDurationMs);
+    }
+
+    let noCount = 0;
+    noBtn.addEventListener("click", () => {
+      noCount += 1;
+      warning.textContent = "Öyle bir seçim hakkın yok!";
+
+      askStage.classList.remove("shake");
+      void askStage.offsetWidth;
+      askStage.classList.add("shake");
+
+      const dx = (Math.random() > 0.5 ? 1 : -1) * (45 + Math.random() * 55);
+      const dy = (Math.random() - 0.5) * 40;
+      noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+
+      const yesScale = Math.min(1 + noCount * 0.12, 1.45);
+      yesBtn.style.transform = `scale(${yesScale})`;
+    });
+
+    yesBtn.addEventListener("click", () => {
+      askStage.classList.add("hidden");
+      finalStage.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
